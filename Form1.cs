@@ -43,11 +43,13 @@ namespace Chat_Program
                 int size = sck.EndReceiveFrom(aResult, ref epRemote);
                 if (size > 0)
                 {
-                    byte[] receivedData = new byte[1464];
-                    receivedData = (byte[])aResult.AsyncState;
-                    ASCIIEncoding eEncoding = new ASCIIEncoding();
-                    string receivedMessage = eEncoding.GetString(receivedData);
-                    listMessage.Items.Add("Friend: " + receivedMessage);
+                    byte[] receivedData = (byte[])aResult.AsyncState;
+                    UTF8Encoding encoding = new UTF8Encoding(false);
+                    string receivedMessage = encoding.GetString(receivedData, 0, size);
+                    BeginInvoke(new MethodInvoker(delegate
+                    {
+                        listMessage.Items.Add("Friend: " + receivedMessage);
+                    }));
                 }
                 byte[] buffer = new byte[1500];
                 sck.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref epRemote, new AsyncCallback(MessageCallBack), buffer);
@@ -115,19 +117,22 @@ namespace Chat_Program
 
         private void Startbutton_Click(object sender, EventArgs e)
         {
-            CheckDatabaseConnection();
-            SqlConnection con = new SqlConnection(connectionString);
-            con.Open();
-            SqlCommand cmd = new SqlCommand("select * from clientlogs", con);
-            SqlDataReader dr = cmd.ExecuteReader();
-            while (dr.Read())
-            {
-                listMessage.Items.Add(dr["SenderIP"].ToString() + " " + dr["ReceiverIP"].ToString() + " " + dr["MessageText"].ToString() + " " + dr["MessageDateTime"].ToString() + " " + dr["IPAddress"].ToString() + " " + dr["LogDateTime"].ToString());
-            }
-            con.Close();
-
             try
             {
+                CheckDatabaseConnection();
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    using (SqlCommand cmd = new SqlCommand("select * from clientlogs", con))
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            listMessage.Items.Add(dr["SenderIP"].ToString() + " " + dr["ReceiverIP"].ToString() + " " + dr["MessageText"].ToString() + " " + dr["MessageDateTime"].ToString() + " " + dr["IPAddress"].ToString() + " " + dr["LogDateTime"].ToString());
+                        }
+                    }
+                }
+
                 epLocal = new IPEndPoint(IPAddress.Parse(textlocolIp.Text), Convert.ToInt32(textlocolport.Text));
                 sck.Bind(epLocal);
                 epRemote = new IPEndPoint(IPAddress.Parse(textFriendsIP.Text), Convert.ToInt32(textfriendsPort.Text));
@@ -163,16 +168,22 @@ namespace Chat_Program
 
         private void button1_Click(object sender, EventArgs e)
         {
+            sck.Close();
             this.Close();
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            sck?.Close();
+            base.OnFormClosed(e);
         }
 
         private void sendbutton2_Click(object sender, EventArgs e)
         {
             try
             {
-                System.Text.ASCIIEncoding enc = new System.Text.ASCIIEncoding();
-                byte[] msg = new byte[1500];
-                msg = enc.GetBytes(textmessage.Text);
+                UTF8Encoding enc = new UTF8Encoding(false);
+                byte[] msg = enc.GetBytes(textmessage.Text);
                 sck.Send(msg);
                 listMessage.Items.Add("Me: " + textmessage.Text);
 
