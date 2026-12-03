@@ -1,40 +1,23 @@
-# P2P UDP Chat Program
+# UDP Chat Program
 
-![Chat App Screenshot](https://github.com/Mido191020/Chat_Program/raw/master/Screenshot%202023-09-18%20152638.png)
+A Windows Forms desktop application for exchanging text messages directly between two peers over UDP. It also reads and writes message records in Microsoft SQL Server.
 
-A lightweight, peer-to-peer chat application built in C# and Windows Forms. This application enables two users on the same network (or across the internet with port forwarding) to communicate seamlessly using the UDP protocol. It also logs all messages to a local SQL Server database for historical persistence.
+## Requirements
 
-## Features
+- Windows and Visual Studio with the .NET Framework 4.7.2 targeting pack.
+- A SQL Server instance and a database/table matching the queries in `Form1.cs`.
+- Network access between the two peers and matching local/remote IP and port settings.
 
-- **Peer-to-Peer Communication**: Connects directly to a friend using IP Addresses and Ports.
-- **Asynchronous Networking**: Implements non-blocking `BeginReceiveFrom` socket logic to keep the UI responsive.
-- **Persistent Chat Logs**: Automatically saves sent and received messages to a Microsoft SQL database.
-- **Local Network Auto-Discovery**: Automatically grabs the executing machine's IPv4 address.
+This application uses UDP and does not provide message delivery guarantees, encryption, or peer authentication. Use it only on a trusted network.
 
-## Architecture
+## Configure the database
 
-This system utilizes a P2P architectural model. There is no central server. Both instances of the application act identically: binding to a local port to listen for incoming UDP datagrams while simultaneously opening a route to a remote host's IP and port to send outgoing messages.
+Update the `connectionString` field in `Form1.cs` to identify your SQL Server and database. Do not commit machine-specific credentials or connection details.
 
-## Technologies Used
+The application expects a `clientlogs` table with the columns used by its queries: `SenderIP`, `ReceiverIP`, `MessageText`, `MessageDateTime`, `IPAddress`, and `LogDateTime`.
 
-- **Language**: C#
-- **Framework**: .NET Framework (Windows Forms)
-- **Networking**: `System.Net.Sockets` (UDP)
-- **Database**: Microsoft SQL Server (`System.Data.SqlClient`)
+## Build and run
 
-## Installation and Setup
+Open `Chat Program.sln` in Visual Studio, restore any required framework references, and build the solution. Start the application on both peers, set each peer's local and friend IP/port values, then select **Start**.
 
-1. **Database Setup**:
-   - Ensure you have a local instance of SQL Server running.
-   - Create a database named `client logs`.
-   - Create a table named `clientlogs` with columns: `SenderIP`, `ReceiverIP`, `MessageText`, `MessageDateTime`, `IPAddress`, `LogDateTime`.
-   - *Note*: Ensure your connection string in `Form1.cs` matches your SQL local instance name (e.g., `Server=YOUR-PC-NAME;Database=client logs;Integrated Security=True;`).
-2. **Build**: Open `Chat Program.sln` in Visual Studio and hit Build, or compile via MSBuild.
-
-## Usage
-
-1. Run the application.
-2. The **Local IP** will automatically populate. Enter a designated **Local Port** (e.g., `8080`).
-3. Enter your friend's IP in **Friend IP** and their opening port in **Friend Port**.
-4. Click **Start**. The app will bind the ports and load previous database chat history.
-5. Type your message and click **Send**.
+The project has no automated test suite. The receive callback decodes messages as UTF-8 and dispatches UI updates to the Windows Forms thread.
