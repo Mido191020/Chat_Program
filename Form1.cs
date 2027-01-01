@@ -11,7 +11,9 @@ namespace Chat_Program
     {
         private Socket sck;
         private EndPoint epLocal, epRemote;
-        private string connectionString = "Server=DESKTOP-ONEPOGB;Database=client logs;Integrated Security=True;";
+        private string connectionString =
+            Environment.GetEnvironmentVariable("CHAT_DB_CONNECTION")
+            ?? "Server=(localdb)\\MSSQLLocalDB;Database=client logs;Integrated Security=True;";
 
         public Form1()
         {

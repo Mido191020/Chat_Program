@@ -1,0 +1,17 @@
+# Visual Studio / .NET build artifacts
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.exe
+*.pdb
+*.dll
+*.cache
+*.lnk
+
+# OS
+.DS_Store
+Thumbs.db
