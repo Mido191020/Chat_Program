@@ -1,0 +1,17 @@
+name: MSBuild CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Build WinForms Solution (.NET Framework 4.7.2)
+        run: msbuild "Chat Program.sln" /p:Configuration=Release
